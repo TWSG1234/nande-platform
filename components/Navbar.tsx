@@ -36,7 +36,10 @@ export default function Navbar({ logoUrl, siteName }: { logoUrl?: string | null;
 
   return (
     <header className="sticky top-0 z-50 border-b border-ink-100 dark:border-white/10 bg-navbar/85 dark:bg-canvas-dark/85 backdrop-blur-md">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 h-16">
+      <nav className={`mx-auto flex items-center justify-between h-16 ${
+        // 首頁：寬度與橫幅文字、「重要公告」完全相同（92／93／94%），左緣才會對齊；其他頁面維持原本的 max-w-7xl，和各自的內容對齊。
+        pathname === "/" ? "w-[92%] sm:w-[93%] lg:w-[94%]" : "max-w-7xl px-4 sm:px-6 lg:px-8"
+      }`}>
         {/* shrink-0：Logo／網站名稱永遠維持原本大小，絕對不能被中間導覽項目
             擠壓、縮小或換行——不管英文版導覽字串多長都一樣。 */}
         <Link href="/" className="flex shrink-0 items-center gap-2 font-display font-bold text-lg text-transit-600 dark:text-transit-300">

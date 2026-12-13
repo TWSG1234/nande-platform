@@ -44,6 +44,7 @@
     "test:pgreader": "tsx tests/pgmigrate/reader.ts",
     "test:schema": "tsx tests/schema/run.ts",
     "test:driveoauth": "tsx tests/driveoauth/run.ts",
+    "test:homelayout": "tsx tests/homelayout/run.ts",
     "test:photowall": "tsx --tsconfig tests/photowall/tsconfig.json tests/photowall/run.ts"
   },
   "prisma": {

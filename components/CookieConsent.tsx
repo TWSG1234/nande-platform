@@ -22,7 +22,7 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50 rounded-xl2 border border-ink-100 dark:border-white/10 bg-card dark:bg-canvas-darkcard shadow-soft dark:shadow-softdark p-5 animate-fade-up">
+    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-[1001] rounded-xl2 border border-ink-100 dark:border-white/10 bg-card dark:bg-canvas-darkcard shadow-soft dark:shadow-softdark p-5 animate-fade-up">
       <div className="flex items-start gap-3">
         <Cookie size={18} className="text-lantern-500 shrink-0 mt-0.5" />
         <p className="text-xs text-ink-400 leading-relaxed">{t("cookie_text")}</p>

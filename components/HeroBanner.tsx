@@ -201,7 +201,7 @@ export default function HeroBanner({
   };
 
   return (
-    <section data-home-hero className="relative overflow-hidden bg-transit-500 dark:bg-transit-800">
+    <section data-home-hero className="relative overflow-hidden bg-transit-500 dark:bg-transit-800 lg:min-h-[39.9vw]">
       {/* animated background: drifting "route lines" evoking the MRT map motif */}
       <div className="pointer-events-none absolute inset-0 opacity-25">
         {[0, 1, 2].map((i) => (
@@ -238,17 +238,17 @@ export default function HeroBanner({
       {figure("characterA")}
       {figure("characterB")}
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-8 sm:pt-28 sm:pb-52 lg:pb-60 xl:pb-72">
+      <div className="relative mx-auto w-[92%] sm:w-[93%] lg:w-[94%] pt-10 pb-8 sm:pt-28 sm:pb-52 lg:pb-60 xl:pb-72">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="max-w-2xl"
+          className="max-w-2xl lg:max-w-[min(42rem,58%)]"
         >
           <span className="inline-flex items-center gap-2 rounded-full bg-white/15 text-white text-xs font-medium px-3.5 py-1.5 backdrop-blur-sm">
             🇹🇼 {siteName || "南得遇見你"}
           </span>
-          <h1 className="mt-5 font-display text-3xl sm:text-5xl font-bold text-white leading-tight">
+          <h1 style={{ textWrap: "balance" }} className="mt-5 font-display text-3xl sm:text-5xl font-bold text-white leading-tight">
             {title || t("hero_title")}
           </h1>
           <p className="mt-4 text-base sm:text-lg text-white/85 leading-relaxed">
