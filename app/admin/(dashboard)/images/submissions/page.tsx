@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, ShieldOff, Trash2, Eye, ArrowLeft, Search, Pencil } from "lucide-react";
+import { Check, ShieldOff, Trash2, Eye, ArrowLeft, Search, Pencil, ImagePlus } from "lucide-react";
 import StatusBanner, { StatusMessage } from "@/components/admin/StatusBanner";
 
 type Submission = {
@@ -57,6 +57,7 @@ export default function AdminSubmissionsPage() {
   const [editing, setEditing] = useState<Submission | null>(null);
   const [editForm, setEditForm] = useState({ title: "", titleEn: "", caption: "", captionEn: "" });
   const [savingContent, setSavingContent] = useState(false);
+  const [replacingId, setReplacingId] = useState<string | null>(null);
 
   async function load() {
     setLoading(true);
@@ -143,6 +144,38 @@ export default function AdminSubmissionsPage() {
     setSavingContent(false);
     setEditing(null);
     setPreview(null);
+  }
+
+  // 更換照片：只換照片本身，投稿時間、狀態、標題、說明、排序都不變（API 只寫入照片欄位）。
+  async function handleReplacePhoto(s: Submission, file: File | undefined) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setStatus({ type: "error", text: "圖片格式不支援，請選擇 JPG、PNG 或 WebP。" });
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setStatus({ type: "error", text: "照片太大，請壓縮到 4MB 以下再上傳。" });
+      return;
+    }
+    if (!confirm(`確定要更換「${s.title}」的照片嗎？\n投稿時間、審核狀態、標題與說明都不會改變，原本的舊檔也會保留。`)) return;
+    setReplacingId(s.id);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch(`/api/admin/uploads/${s.id}/image`, { method: "POST", body });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setStatus({ type: "success", text: "已更換照片！投稿時間與狀態維持不變。" });
+        setPreview((p) => (p && p.id === s.id ? { ...p, previewUrl: data.previewUrl ?? p.previewUrl } : p));
+        load();
+      } else {
+        setStatus({ type: "error", text: data.error || "更換照片失敗，原本的照片維持不變，請稍後再試一次。" });
+      }
+    } catch {
+      setStatus({ type: "error", text: "更換照片失敗，原本的照片維持不變，請檢查網路後再試一次。" });
+    } finally {
+      setReplacingId(null);
+    }
   }
 
   async function handleDelete(id: string) {
@@ -237,6 +270,23 @@ export default function AdminSubmissionsPage() {
                   <button onClick={() => openEditDialog(s)} className="rounded-lg border border-ink-100 dark:border-ink-800 p-1.5" title="編輯內容">
                     <Pencil size={15} />
                   </button>
+                  <label
+                    className={`cursor-pointer rounded-lg border border-ink-100 dark:border-ink-800 p-1.5 ${replacingId === s.id ? "opacity-50" : ""}`}
+                    title="更換照片"
+                  >
+                    <ImagePlus size={15} />
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      disabled={replacingId !== null}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = "";
+                        handleReplacePhoto(s, f);
+                      }}
+                    />
+                  </label>
                   {s.status !== "approved" && (
                     <button onClick={() => handleApprove(s.id)} className="rounded-lg bg-green-500/10 p-1.5 text-green-600 dark:text-green-300" title="通過投稿">
                       <Check size={15} />
@@ -287,6 +337,22 @@ export default function AdminSubmissionsPage() {
               <button onClick={() => openEditDialog(preview)} className="rounded-lg border border-ink-100 dark:border-ink-800 px-3 py-1.5 text-sm">
                 編輯內容
               </button>
+              <label
+                className={`cursor-pointer rounded-lg border border-ink-100 dark:border-ink-800 px-3 py-1.5 text-sm ${replacingId === preview.id ? "opacity-50" : ""}`}
+              >
+                {replacingId === preview.id ? "更換中…" : "更換照片"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  disabled={replacingId !== null}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    handleReplacePhoto(preview, f);
+                  }}
+                />
+              </label>
               {preview.status !== "approved" && (
                 <button onClick={() => handleApprove(preview.id)} className="rounded-lg bg-green-500/10 px-3 py-1.5 text-sm text-green-600 dark:text-green-300">
                   通過投稿
